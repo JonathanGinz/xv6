@@ -1,0 +1,16 @@
+1) Looking at the backtrace output, which function called syscall?: usertrap() has called this syscall
+ 2)What is the value of p->trapframe->a7 and what does that value represent? (Hint: look user/initcode.S, the first user program xv6 starts):
+i pressed n again to see whats num and it was num=7, this value is "SYS_exec" call, meaning the exec() call was called!
+3)sstatus:
+i printed using p/t instead of p/x so i could see the bitmap,
+turned on are the bits:
+supervisor inturrputs
+supervisor inturrputs were already enabled
+AND we came from user mode (bit 8 is 0)
+meaning prev was normal user mode before trap
+4) the panic is at            8000203c:	00002683          	lw	a3,0(zero) # 0 <_entry-0x80000000>, meaning the register is a3.
+5) i did    b *0x000000008000203c, and indeed after 1 ni kernnel panicked. it crashes we try to lw a protected/unassigned nullptr. regular null refrences doesnt panic the kernle but this one happened INSIDE of the system call, while priviliaged flags were turned on
+6) (gdb) p p->name
+$1 = "initcode\000\000\000\000\000\000\000"
+(gdb) p p->pid
+$2 = 1
